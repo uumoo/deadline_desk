@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'">
+<title>DeadlineDesk</title>
+<meta name="description" content="A station departure board for your scholarship and university deadlines. Everything stays in your browser.">
+<style>
+@font-face{font-family:"Barlow C";src:url(barlow-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Barlow C";src:url(barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light;--board:#123c2c;--frame:#6b4a2b;--paint:#f6f3e6;--dim:#a9c0b2;--yellow:#ffd84d;--card:#f7e7a6;--ink:#23201a}
+*{box-sizing:border-box}
+body{margin:0;background:#cfd3d1;color:var(--ink);font:500 20px/1.4 "Barlow C","Arial Narrow","Noto Sans Bengali","Nirmala UI",sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:26px 18px 60px}
+[hidden]{display:none!important}
+.board{background:var(--board);color:var(--paint);border:12px solid var(--frame);padding:18px 24px 22px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;border-bottom:3px solid var(--paint);padding-bottom:10px}
+h1{font-size:2.5rem;line-height:1.05;margin:0;font-weight:700}h2{font-size:1.6rem;line-height:1.15;margin:0;font-weight:700}
+#today{font-size:1.35rem}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:1rem;padding:10px 14px 4px 0}
+td{padding:11px 14px 10px 0;border-top:1px solid #3b6250;font-size:1.32rem;line-height:1.2;vertical-align:baseline}
+tbody tr:first-child td{border-top:0}
+td.d,td.n,td.p{white-space:nowrap}td.n{font-weight:700}
+td small{display:block;font-size:1rem;color:var(--dim)}td small a{color:inherit;text-underline-offset:3px}
+tr.soon td.n{color:var(--yellow)}tr.off td{color:var(--dim)}tr.missed td.n{text-decoration:line-through}
+td button{font:inherit;font-weight:700;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}td button:hover{text-decoration-thickness:3px}
+.none{font-size:1.35rem;margin:20px 0 6px;max-width:34em}
+.counter{display:flex;flex-wrap:wrap;gap:12px 26px;margin:20px 0 0;align-items:center}
+button.b{font:inherit;font-weight:700;background:var(--ink);color:#fff;border:0;border-radius:0;padding:10px 20px;cursor:pointer}button.b:hover{background:#4a4437}
+button.t,label.t{font:inherit;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}button.t:hover,label.t:hover{text-decoration-thickness:2px}
+:focus-visible,input[type=file]:focus-visible+label{outline:3px solid #0b62c4;outline-offset:3px}.board :focus-visible{outline-color:var(--yellow)}
+#say{min-height:1.4em;margin:12px 0 0;font-weight:700}
+.ticket{background:var(--card);margin-top:14px;padding:20px 26px 22px;position:relative;--r:9px;
+-webkit-mask:radial-gradient(circle var(--r) at 0 50%,#0000 98%,#000) 0 0/51% 28px repeat-y,radial-gradient(circle var(--r) at 100% 50%,#0000 98%,#000) 100% 0/51% 28px repeat-y;mask:radial-gradient(circle var(--r) at 0 50%,#0000 98%,#000) 0 0/51% 28px repeat-y,radial-gradient(circle var(--r) at 100% 50%,#0000 98%,#000) 100% 0/51% 28px repeat-y}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 20px;margin-top:14px}
+.f{display:block;grid-column:span 2}.f.w3{grid-column:span 3}.f.w4{grid-column:span 4}.f.w6{grid-column:1/-1}
+.f span{display:block;font-size:1rem}
+.f input,.f select,.f textarea{width:100%;font:inherit;font-weight:700;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:4px 2px;min-height:38px}.f textarea{font-weight:500;resize:vertical;min-height:62px}
+fieldset{border:0;border-top:2px dashed var(--ink);margin:20px 0 0;padding:12px 0 0;min-width:0}legend{font-weight:700;padding:0 10px 0 0}
+#papers{list-style:none;margin:4px 0 8px;padding:0;columns:2;column-gap:34px}#papers li{display:flex;align-items:center;gap:10px;break-inside:avoid;padding:3px 0}#papers label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer;overflow-wrap:anywhere}#papers input{width:21px;height:21px;accent-color:var(--ink);flex:none}
+.addp{display:flex;gap:16px;align-items:end;max-width:460px}
+.bad{color:#a3150c;font-weight:700;margin:12px 0 0}.bad:empty{display:none}
+footer{margin-top:34px;font-size:1.05rem;max-width:44em}footer p{margin:4px 0}footer a{color:inherit}
+@media(max-width:720px){body{font-size:19px}.wrap{padding:0 0 40px}.board{border-width:8px;padding:14px 14px 16px}h1{font-size:2rem}.counter,#say,footer{padding:0 16px}.ticket .counter{padding:0}.ticket{padding:18px 22px 20px}.f,.f.w3,.f.w4{grid-column:1/-1}#papers{columns:1}
+thead{display:none}tbody tr{display:grid;grid-template-columns:86px 1fr;grid-template-rows:auto 1fr;gap:0 12px;border-top:1px solid #3b6250;padding:10px 0}tbody tr:first-child{border-top:0}td{border:0;padding:0}td.n{grid-column:1;grid-row:2;font-size:1.15rem}td.d{grid-column:1;grid-row:1;font-size:1.15rem}td.name{grid-column:2;grid-row:1/3}td.p{grid-column:2;font-size:1.05rem}td.s{grid-column:2;font-size:1.05rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <section class="board"><div class="top"><h1>Departures</h1><span id="today"></span></div>
+      <p class="none" id="none" hidden>No departures yet. Add the first scholarship, university or job you want to apply for.</p>
+      <table id="table" hidden><thead><tr><th>Closes</th><th>Leaves in</th><th>For</th><th>Papers</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+    </section>
+    <div class="counter"><button class="b" id="add">Add an application</button><button class="t" id="cal" hidden>Put deadlines in my calendar</button><button class="t" id="backup" hidden>Save a backup</button><input type="file" id="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"><label class="t" for="file">Open a backup</label><button class="t" id="sample">Show me an example</button></div>
+    <p id="say" role="status"></p>
+    <form class="ticket" id="form" hidden novalidate>
+      <h2 id="formTitle"></h2>
+      <div class="grid">
+        <label class="f w4"><span>What are you applying for?</span><input id="name" maxlength="120" autocomplete="off"></label>
+        <label class="f"><span>Closing date</span><input id="date" type="date" min="2020-01-01" max="2100-12-31"></label>
+        <label class="f"><span>Country or city</span><input id="place" maxlength="80" autocomplete="off"></label>
+        <label class="f"><span>Status</span><select id="status"></select></label>
+        <label class="f"><span>Web address</span><input id="link" type="url" maxlength="500" placeholder="https://" autocomplete="off"></label>
+        <label class="f w6"><span>Notes</span><textarea id="note" maxlength="1000"></textarea></label>
+      </div>
+      <fieldset><legend>Papers needed</legend><ul id="papers"></ul><div class="addp"><label class="f" style="flex:1"><span>Another paper</span><input id="paper" maxlength="80" autocomplete="off"></label><button class="t" type="button" id="addPaper">Add</button></div></fieldset>
+      <p class="bad" id="bad" role="alert"></p>
+      <div class="counter"><button class="b" type="submit">Save</button><button class="t" type="button" id="cancel">Cancel</button><button class="t" type="button" id="remove">Delete this</button></div>
+    </form>
+  </main>
+  <footer><p>Your list is saved only in this browser. Clearing browser data will erase it, so save a backup now and then.</p><p>Days are counted by the date on your device. Many foreign deadlines close in another time zone, so aim to finish a day early.</p><p>Made by Uma Datta. <a href="https://github.com/uumoo/deadline-desk">See the code</a></p></footer>
+</div>
+<script src="desk.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), KEY = "deadline-desk";
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const showDate = (d, o) => new Intl.DateTimeFormat("en-GB", {timeZone: "UTC", ...o}).format(new Date(d + "T00:00Z"));
+let items = load(), editing = null, papers = [], undo = null;
+
+function load() { try { return readBackup(localStorage.getItem(KEY) || "[]").items; } catch { return []; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); return true; } catch { say("This browser did not let me save. Use “Save a backup” before you close the page."); return false; } }
+function say(text, action) { $("say").replaceChildren(text); if (action) { const b = el("button", action[0], "t"); b.onclick = action[1]; $("say").append(" ", b); } }
+
+function draw() {
+  const today = localDate(); $("today").textContent = showDate(today, {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  $("none").hidden = items.length > 0; $("table").hidden = $("backup").hidden = !items.length; $("sample").hidden = items.length > 0;
+  $("cal").hidden = !calendar(items).count;
+  $("rows").replaceChildren(...sorted(items).map(i => {
+    const left = daysText(i, today), n = daysLeft(i.date, today), done = !left;
+    const tr = el("tr", undefined, done ? "off" : n < 0 ? "off missed" : n <= 7 ? "soon" : "");
+    const name = el("td", undefined, "name"), b = el("button", i.name); b.onclick = () => open(i); name.append(b); const small = el("small", i.place); if (i.link) { const a = el("a", "website"); a.href = i.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", `${i.name}, website`); if (i.place) small.append(", "); small.append(a); }
+    if (i.place || i.link) name.append(small);
+    const year = i.date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric", ready = i.papers.filter(p => p.ready).length;
+    tr.append(el("td", showDate(i.date, {day: "numeric", month: "short", year}), "d"), el("td", left || "—", "n"), name, el("td", i.papers.length ? `${ready} of ${i.papers.length}` + (innerWidth <= 720 ? " papers ready" : "") : "—", "p"), el("td", i.status, "s"));
+    return tr;
+  }));
+}
+function drawPapers() {
+  $("papers").replaceChildren(...papers.map((p, n) => {
+    const li = el("li"), label = el("label"), box = el("input"); box.type = "checkbox"; box.checked = p.ready; box.onchange = () => { p.ready = box.checked; };
+    const x = el("button", "Remove", "t"); x.type = "button"; x.setAttribute("aria-label", `Remove ${p.name}`); x.onclick = () => { papers.splice(n, 1); drawPapers(); };
+    label.append(box, p.name); li.append(label, x); return li; }));
+}
+function open(item) {
+  editing = item ? item.id : null; papers = item ? item.papers.map(p => ({...p})) : PAPERS.map(name => ({name, ready: false}));
+  $("formTitle").textContent = item ? "Change this application" : "New application"; $("remove").hidden = !item;
+  for (const k of ["name", "date", "place", "link", "note"]) $(k).value = item ? item[k] : ""; $("status").value = item ? item.status : "Planning";
+  $("bad").textContent = ""; $("paper").value = ""; drawPapers(); $("form").hidden = false; say(""); $("form").scrollIntoView({block: "nearest"}); $("name").focus();
+}
+function close() { $("form").hidden = true; editing = null; $("add").focus(); }
+
+$("status").replaceChildren(...STATUS.map(s => el("option", s)));
+$("add").onclick = () => open(null); $("cancel").onclick = close;
+function addPaper() { const name = $("paper").value.trim(); if (name && !papers.some(p => p.name.toLowerCase() === name.toLowerCase())) papers.push({name, ready: false}); $("paper").value = ""; drawPapers(); $("paper").focus(); }
+$("form").oninput = () => { $("bad").textContent = ""; };
+$("addPaper").onclick = addPaper; $("paper").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addPaper(); } };
+$("form").onsubmit = e => {
+  e.preventDefault(); if ($("paper").value.trim()) addPaper();
+  let link = $("link").value.trim(); if (link && !/^[a-z]+:/i.test(link)) link = "https://" + link;
+  const item = cleanItem({id: editing, name: $("name").value, date: $("date").value, place: $("place").value, link, note: $("note").value, status: $("status").value, papers});
+  if (!item) { const noName = !$("name").value.trim(); $("bad").textContent = noName ? "Write what you are applying for." : "Choose the closing date."; return $(noName ? "name" : "date").focus(); }
+  items = merge(items, [item]); const ok = save(); draw(); close(); if (ok) say("Saved.");
+};
+$("remove").onclick = () => {
+  const gone = items.find(i => i.id === editing); items = items.filter(i => i.id !== editing); save(); draw(); close();
+  say(`Deleted “${gone.name}”.`, ["Bring it back", () => { items = merge(items, [gone]); save(); draw(); say("It is back."); }]);
+};
+function download(name, text, type) { const a = el("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+$("backup").onclick = () => { download(`deadline-desk-${localDate()}.json`, JSON.stringify({app: "DeadlineDesk", items}, null, 2), "application/json"); say("Backup saved in your downloads."); };
+$("cal").onclick = () => { const c = calendar(items); download("deadlines.ics", c.text, "text/calendar"); say(`${c.count} deadline${c.count > 1 ? "s" : ""} saved as a calendar file. Open it to add ${c.count > 1 ? "them" : "it"}, with reminders 7 days and 1 day before.`); };
+$("file").onchange = async () => {
+  const f = $("file").files[0]; $("file").value = ""; if (!f) return;
+  try { const {items: loaded, skipped} = readBackup(await f.text()), before = items; if (!loaded.length) throw Error(); items = merge(items, loaded); save(); draw();
+    say(`Opened ${loaded.length} application${loaded.length > 1 ? "s" : ""}.` + (skipped ? ` ${skipped} could not be read.` : ""), ["Undo", () => { items = before; save(); draw(); say("Undone."); }]);
+  } catch { say("That file is not a DeadlineDesk backup."); }
+};
+$("sample").onclick = () => {
+  const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return localDate(d); }, p = (...ready) => PAPERS.map((name, i) => ({name, ready: ready.includes(i)}));
+  items = [["Riverside University, MSc Computing", day(5), "Japan", "Preparing", p(0, 1, 2, 3)], ["Northern Lights Scholarship", day(19), "Finland", "Preparing", p(0, 1)], ["Hillcrest Research Internship", day(47), "Germany", "Planning", p(0)], ["Lakeside Summer School", day(-6), "Online", "Submitted", p(0, 1, 2)]]
+    .map(([name, date, place, status, papers]) => cleanItem({name, date, place, status, papers, note: "This is only an example."}));
+  const ids = new Set(items.map(i => i.id)); save(); draw(); say("These four are made up.", ["Clear them", () => { items = items.filter(i => !ids.has(i.id)); save(); draw(); say("Cleared."); }]);
+};
+addEventListener("storage", e => { if (e.key === KEY) { items = load(); draw(); } }); // another tab changed the list
+let seen = localDate(), wide = innerWidth > 720; setInterval(() => { if (localDate() !== seen) { seen = localDate(); draw(); } }, 60000);
+addEventListener("resize", () => { if ((innerWidth > 720) !== wide) { wide = !wide; draw(); } });
+draw();
+</script>
+</body>
+</html>
